@@ -1,6 +1,8 @@
 update_signing_keys() {
     if [ "${TDX_SIGNED_HSM}" = "1" ]; then
         echo "HSM-backed signing: skipping copy of on-disk signing keys"
+        # make sure the key is invalid, so the build fails if it is ever used
+        echo "HSM signing is enabled, this key must not be used" > "${S}/arch/arm/mach-k3/keys/custMpk.pem"
         return 0
     else
         echo "Updating signing keys directory '${S}/arch/arm/mach-k3/keys'"
