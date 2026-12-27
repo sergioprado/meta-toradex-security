@@ -1,4 +1,5 @@
 # use tiboot3.bin secure boot variant in Tezi images
+FIRMWARE_BINARY := "tiboot3-am62px-${SYSFW_SUFFIX}-verdin.bin"
 FIRMWARE_BINARY[0099] := "tiboot3-am62px-${SYSFW_SUFFIX}-verdin.bin"
 
 # use tiboot3.bin secure boot variant in Tezi recovery images
