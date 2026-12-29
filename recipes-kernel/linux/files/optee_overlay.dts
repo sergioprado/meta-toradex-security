@@ -30,3 +30,8 @@
 		method = "smc";
 	};
 };
+
+/* CAAM job ring used by OP-TEE */
+&sec_jr0 {
+	status = "disabled";
+};
