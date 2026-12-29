@@ -5,7 +5,7 @@ DISTROOVERRIDES .= ":tdx-encrypted"
 # This variable defines how the encryption key is managed
 # Available options:
 #    cleartext -> key is stored in clear text (for testing purposes only!)
-#    caam      -> use CAAM (available only on iMX6/7/8 based SoMs)
+#    caam      -> use CAAM (available only on iMX6/7/8 based SoMs, except iMX6ULL)
 #    tpm       -> use TPM (Trusted Platform Module)
 #    tee       -> use TEE (Trusted Execution Environment)
 TDX_ENC_KEY_BACKEND ?= ""
@@ -75,6 +75,16 @@ python validate_enc_parameters() {
     supported_key_backends = ['caam', 'tpm', 'tee', 'cleartext']
     if key_backend not in supported_key_backends:
         bb.fatal("Please set a valid encryption key backend via TDX_ENC_KEY_BACKEND. Supported: %s" % ', '.join(supported_key_backends))
+
+    # key backends that the SoC does not support
+    unsupported_socs = {
+        'caam': ['mx6ull-generic-bsp', 'mx9-generic-bsp', 'k3'],
+        'tee': ['mx6ull-generic-bsp', 'mx8qm-generic-bsp', 'mx8x-generic-bsp'],
+    }
+    overrides = e.data.getVar('OVERRIDES').split(':')
+    if any(soc in overrides for soc in unsupported_socs.get(key_backend, [])):
+        bb.fatal("The '%s' key backend is not supported on '%s' machine!" % (key_backend, e.data.getVar('MACHINE')))
+
     if key_backend == "cleartext":
         bb.warn("The 'cleartext' key backend does not protect the encryption key, and it must be used for testing purposes only!")
     if key_backend == "tpm" and 'tpm-layer' not in e.data.getVar('BBFILE_COLLECTIONS').split():

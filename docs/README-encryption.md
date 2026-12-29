@@ -43,9 +43,19 @@ Trusted Keys require the availability of a Trust Source for greater security. Di
 
 This layer supports using CAAM, TPM or TEE as a source for managing the encryption key.
 
-CAAM is NXP-specific IP, available on most NXP i.MX-based SoMs. One exception is i.MX6ULL, which does not include CAAM. Another exception is the i.MX9x family, such as i.MX93 and i.MX95, which relies on the EdgeLock Enclave (ELE) instead.
+- **CAAM** is NXP-specific IP, available on most NXP i.MX SoCs.
+- **TEE** requires OP-TEE to be enabled (see [README-optee.md](README-optee.md)).
+- **TPM** requires a TPM device. It can be a discrete chip, whose availability depends on the SoM and carrier board, or an fTPM running in OP-TEE, on the SoCs with TEE support.
 
-On any SoM without CAAM, use the TEE backend (which requires OP-TEE to be enabled, see [README-optee.md](README-optee.md)) or the TPM backend. TPM availability might depend on the selected SoM and carrier board.
+The trust sources available on each SoC are:
+
+| SoC | CAAM | TEE | TPM |
+| :-- | :--: | :-: | :-: |
+| iMX6, iMX7, iMX8M Mini, iMX8M Plus | Yes | Yes | Yes |
+| iMX6ULL | No | No | Yes |
+| iMX8, iMX8X | Yes | No | Yes |
+| iMX93, iMX95 | No | Yes | Yes |
+| AM62, AM62P, AM69 | No | Yes | Yes |
 
 ## Block device encryption
 
@@ -79,7 +89,7 @@ A few additional variables are available to customize the behavior of the data-a
 
 | Variable | Description | Default value |
 | :------- | :---------- | :------------ |
-| `TDX_ENC_KEY_BACKEND` | Backend used to manage the encryption key. Allowed values: `caam`, `tpm`, `tee` or `cleartext`. If configured with `caam`, it will use Trusted Keys backed by the CAAM device (available on NXP iMX-based SoMs). If configured with `tpm`, it will use Trusted Keys backed by a TPM device (availability depends on the hardware). If configured with `tee`, it will use Trusted Keys backed by a Trusted Execution Environment. If configured with `cleartext`, the encryption key will be stored in clear text in the file system (use `cleartext` only for testing purposes!) | Empty |
+| `TDX_ENC_KEY_BACKEND` | Backend used to manage the encryption key. Allowed values: `caam`, `tpm`, `tee` or `cleartext`. If configured with `caam`, it will use Trusted Keys backed by the CAAM device. If configured with `tpm`, it will use Trusted Keys backed by a TPM device (availability depends on the hardware). If configured with `tee`, it will use Trusted Keys backed by a Trusted Execution Environment. If configured with `cleartext`, the encryption key will be stored in clear text in the file system (use `cleartext` only for testing purposes!). See [Encryption key management](#encryption-key-management) for the backends supported on each SoC. | Empty |
 | `TDX_ENC_CIPHER` | Cipher preset for dm-crypt block device encryption. Allowed values: `aes-xts` or `aes-cbc`. See [Cipher selection](#cipher-selection) for details. | `aes-xts` |
 | `TDX_ENC_KEY_LOCATION` | Location to store the encryption key blob. Allowed values: `filesystem` or `partition`. If configured with `filesystem`, the encryption key blob will be stored as a file in the filesystem (location defined by the `TDX_ENC_KEY_DIR` variable. If configured with `partition`, the encryption key blob will be stored in a block of the disk outside the dm-crypt partition (useful if the rootfs filesystem is read-only) | `filesystem` |
 | `TDX_ENC_KEY_DIR` | Directory to store the encryption key blob | `/var/local/private/.keys` |
